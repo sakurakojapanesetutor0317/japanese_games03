@@ -158,30 +158,54 @@ function checkAnswer(event) {
         toggleButtons();
     }
 
-// 配列の先頭で history を定義しておきます
-let history = [];
-const HISTORY_LIMIT = 5; // 直近何問の重複を防ぐか（例：5問）
+// 全問題をシャッフルした配列を保持する変数
+let shuffledQuiz = [];
+let currentIndex = 0; // 配列の何番目かを示すインデックス
+let score = 0;
+let total = 0;
 
-function nextQuestion() {
-    let nextIndex;
-    
-    // 重複しない、かつ履歴に含まれないものを探す
-    do {
-        nextIndex = Math.floor(Math.random() * quizData.length);
-    } while (history.includes(nextIndex)); // 履歴にあれば選び直す
-
-    // 履歴を更新
-    history.push(nextIndex);
-    if (history.length > HISTORY_LIMIT) {
-        history.shift(); // 古いものから削除
+// 配列をシャッフルする関数
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
     }
-    
-    currentIndex = nextIndex;
+    return array;
+}
+
+// 初期化：問題をシャッフルして準備
+function initQuiz() {
+    shuffledQuiz = shuffleArray([...quizData]);
+    currentIndex = 0;
     showQuestion();
 }
 
-// ページ読み込み時に最初の問題を表示する処理を追加！
-showQuestion();
+function showQuestion() {
+    const item = shuffledQuiz[currentIndex];
+    document.getElementById('emojiDisplay').textContent = item.emoji;
+    document.getElementById('wordDisplay').textContent = item.word;
+    document.getElementById('meaningDisplay').textContent = item.ja;
+    
+    document.getElementById('resultArea').innerHTML = "";
+    document.getElementById('userInput').value = "";
+    
+    document.getElementById('checkBtn').style.display = 'block';
+    document.getElementById('answerBtn').style.display = 'block';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+
+function nextQuestion() {
+    currentIndex++;
+    // 全問終わったら再シャッフルして最初に戻る
+    if (currentIndex >= shuffledQuiz.length) {
+        initQuiz(); 
+    } else {
+        showQuestion();
+    }
+}
+
+// 最後にページ読み込み時に初期化を実行
+initQuiz();
 
 </script>
 
