@@ -158,16 +158,25 @@ function checkAnswer(event) {
         toggleButtons();
     }
 
-    // ボタンの表示を切り替える関数
-    function toggleButtons() {
-        document.getElementById('checkBtn').style.display = 'none';
-        document.getElementById('answerBtn').style.display = 'none';
-        document.getElementById('nextBtn').style.display = 'block';
-    }
+// 配列の先頭で history を定義しておきます
+let history = [];
+const HISTORY_LIMIT = 5; // 直近何問の重複を防ぐか（例：5問）
 
-// ... (前略) ...
 function nextQuestion() {
-    currentIndex = Math.floor(Math.random() * quizData.length);
+    let nextIndex;
+    
+    // 重複しない、かつ履歴に含まれないものを探す
+    do {
+        nextIndex = Math.floor(Math.random() * quizData.length);
+    } while (history.includes(nextIndex)); // 履歴にあれば選び直す
+
+    // 履歴を更新
+    history.push(nextIndex);
+    if (history.length > HISTORY_LIMIT) {
+        history.shift(); // 古いものから削除
+    }
+    
+    currentIndex = nextIndex;
     showQuestion();
 }
 
