@@ -108,63 +108,11 @@ const quizData = [
         { word: "come", answer: "きて", ja: "きます", emoji: "🫴" }
     ];
 
-    let currentIndex = Math.floor(Math.random() * quizData.length);
-    let score = 0;
-    let total = 0;
-
-// 修正1: 関数を統一し、ます形を表示するように修正
-    function showQuestion() {
-        const item = quizData[currentIndex];
-        document.getElementById('emojiDisplay').textContent = item.emoji;
-        document.getElementById('wordDisplay').textContent = item.word;
-        
-        // ます形を表示するIDを追加
-        document.getElementById('meaningDisplay').textContent = item.ja;
-        
-        document.getElementById('resultArea').innerHTML = "";
-        document.getElementById('userInput').value = "";
-        
-        document.getElementById('checkBtn').style.display = 'block';
-        document.getElementById('answerBtn').style.display = 'block';
-        document.getElementById('nextBtn').style.display = 'none';
-    }
-
-
-        
-    function showAnswer() {
-        document.getElementById('resultArea').innerHTML = `<div class='correct-answer'>${quizData[currentIndex].answer}</div>`;
-        toggleButtons();
-    }
-
-function checkAnswer(event) {
-        event.preventDefault();
-        const userInput = document.getElementById('userInput').value.trim();
-        const correctAnswer = quizData[currentIndex].answer;
-        const resultArea = document.getElementById('resultArea');
-        
-        // スコア計算のロジック
-        total++;
-        if (userInput === correctAnswer) {
-            score++;
-            resultArea.innerHTML = "<div class='feedback' style='color:#F172A3;'>🎉 Correct!</div>";
-        } else {
-            resultArea.innerHTML = `<div class='feedback' style='color:#F172A3;'>ぴえん 😭 Wrong</div>
-                                    <div class='correct-answer'>${correctAnswer}</div>`;
-        }
-
-        // スコア表示の更新（ここが抜けていました）
-        document.getElementById('scoreDisplay').textContent = `Score: ${score} / ${total}`;
-        
-        toggleButtons();
-    }
-
-// 全問題をシャッフルした配列を保持する変数
 let shuffledQuiz = [];
-let currentIndex = 0; // 配列の何番目かを示すインデックス
+let currentIndex = 0;
 let score = 0;
 let total = 0;
 
-// 配列をシャッフルする関数
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -173,10 +121,12 @@ function shuffleArray(array) {
     return array;
 }
 
-// 初期化：問題をシャッフルして準備
 function initQuiz() {
     shuffledQuiz = shuffleArray([...quizData]);
     currentIndex = 0;
+    score = 0;
+    total = 0;
+    document.getElementById('scoreDisplay').textContent = `Score: 0 / 0`;
     showQuestion();
 }
 
@@ -185,18 +135,42 @@ function showQuestion() {
     document.getElementById('emojiDisplay').textContent = item.emoji;
     document.getElementById('wordDisplay').textContent = item.word;
     document.getElementById('meaningDisplay').textContent = item.ja;
-    
     document.getElementById('resultArea').innerHTML = "";
     document.getElementById('userInput').value = "";
-    
     document.getElementById('checkBtn').style.display = 'block';
     document.getElementById('answerBtn').style.display = 'block';
     document.getElementById('nextBtn').style.display = 'none';
 }
 
+function showAnswer() {
+    document.getElementById('resultArea').innerHTML = `<div class='correct-answer'>${shuffledQuiz[currentIndex].answer}</div>`;
+    toggleButtons();
+}
+
+function checkAnswer(event) {
+    event.preventDefault();
+    const userInput = document.getElementById('userInput').value.trim();
+    const correctAnswer = shuffledQuiz[currentIndex].answer;
+    total++;
+    if (userInput === correctAnswer) {
+        score++;
+        document.getElementById('resultArea').innerHTML = "<div class='feedback' style='color:#059669;'>🎉 Correct!</div>";
+    } else {
+        document.getElementById('resultArea').innerHTML = `<div class='feedback' style='color:#e11d48;'>ぴえん 😭 Wrong</div>
+                                                            <div class='correct-answer'>${correctAnswer}</div>`;
+    }
+    document.getElementById('scoreDisplay').textContent = `Score: ${score} / ${total}`;
+    toggleButtons();
+}
+
+function toggleButtons() {
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('answerBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'block';
+}
+
 function nextQuestion() {
     currentIndex++;
-    // 全問終わったら再シャッフルして最初に戻る
     if (currentIndex >= shuffledQuiz.length) {
         initQuiz(); 
     } else {
@@ -204,7 +178,6 @@ function nextQuestion() {
     }
 }
 
-// 最後にページ読み込み時に初期化を実行
 initQuiz();
 
 </script>
